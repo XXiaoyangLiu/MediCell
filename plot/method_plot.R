@@ -800,10 +800,7 @@ map_lookup <- list(
   all = "MediCell,gdTruthct,scPrediXcan"
 )
 
-# 2. 去掉count那一行，只保留gene行
 wide_gene <- wide_data[wide_data$Method == "gene", -1]
-
-# 3. 转为长格式：combination + gene
 long_gene <- wide_gene %>%
   pivot_longer(
     cols = everything(),
@@ -812,10 +809,7 @@ long_gene <- wide_gene %>%
   ) %>%
   filter(!is.na(gene_name))
 
-# 4. 匹配sig_methods
 long_gene$sig_methods <- unlist(map_lookup[long_gene$comb_name])
-
-# 5. 转成你要的data.table格式 gene_any
 gene_any <- as.data.table(long_gene[, c("gene_name", "sig_methods")])
 setkey(gene_any, gene_name)
 write.csv(gene_any, "cell_sig_heatmap_onlymethod_fdr.csv", row.names = FALSE)
